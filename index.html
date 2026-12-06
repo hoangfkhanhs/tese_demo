@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Kho Phim Của Tôi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Trang chủ">
+        <span class="brand-mark">▶</span>
+        <span>KhoPhim<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="sync-indicator"><i></i><span id="syncText">Đang kết nối...</span></span>
+        <button class="button button-primary" id="addMovieBtn"><span class="plus">＋</span> Thêm phim</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">THƯ VIỆN GIẢI TRÍ CỦA BẠN</span>
+          <h1>Lưu lại những bộ phim<br><span>bạn muốn xem.</span></h1>
+          <p>Quản lý phim, lưu đường dẫn từng tập và tiếp tục xem bất cứ lúc nào.</p>
+          <button class="button button-dark" id="heroAddBtn">＋ Thêm phim đầu tiên</button>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <div class="art-card art-card-back"><span>▶</span></div>
+          <div class="art-card art-card-front">
+            <div class="art-screen"><span class="screen-play">▶</span></div>
+            <div class="art-lines"><i></i><i></i><i></i></div>
+          </div>
+          <div class="floating-chip chip-one">✦ Bộ sưu tập</div>
+          <div class="floating-chip chip-two">▶ Tập mới</div>
+        </div>
+      </section>
+
+      <section class="stats-row">
+        <div class="stat-card"><span class="stat-icon purple">▣</span><div><strong id="totalMovies">0</strong><small>Tổng số phim</small></div></div>
+        <div class="stat-card"><span class="stat-icon blue">▶</span><div><strong id="totalEpisodes">0</strong><small>Tổng số tập đã lưu</small></div></div>
+        <div class="stat-card"><span class="stat-icon orange">☆</span><div><strong id="totalSources">0</strong><small>Nguồn xem</small></div></div>
+      </section>
+
+      <section class="library-section">
+        <div class="section-heading">
+          <div><span class="eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Danh sách phim</h2></div>
+          <span class="result-count" id="resultCount">0 phim</span>
+        </div>
+        <div class="toolbar">
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Tìm tên phim..." autocomplete="off"></label>
+          <select id="sourceFilter" class="filter-select" aria-label="Lọc theo nguồn">
+            <option value="all">Tất cả nguồn</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Khác">Khác</option>
+          </select>
+          <button class="button button-outline" id="refreshBtn">↻ Làm mới</button>
+        </div>
+        <div id="movieGrid" class="movie-grid"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-illustration">▱</div>
+          <h3>Chưa có bộ phim nào</h3>
+          <p>Thêm phim đầu tiên và lưu URL các tập để tạo thư viện riêng của bạn.</p>
+          <button class="button button-primary" id="emptyAddBtn">＋ Thêm phim</button>
+        </div>
+        <div id="noResults" class="empty-state compact" hidden><h3>Không tìm thấy phim phù hợp</h3><p>Thử thay đổi từ khóa hoặc bộ lọc nguồn.</p></div>
+      </section>
+    </main>
+
+    <footer><span>KhoPhim.</span> <span>Dữ liệu được đồng bộ qua Google Sheets</span></footer>
+  </div>
+
+  <!-- Thêm / sửa phim -->
+  <div class="modal-backdrop" id="movieModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="movieModalTitle">
+      <div class="modal-header"><div><span class="eyebrow">THƯ VIỆN PHIM</span><h2 id="movieModalTitle">Thêm phim mới</h2></div><button class="icon-button" data-close="movieModal" aria-label="Đóng">×</button></div>
+      <form id="movieForm">
+        <input type="hidden" id="movieId">
+        <label class="field-label" for="movieTitle">Tên phim <b>*</b></label>
+        <input class="text-input" id="movieTitle" maxlength="120" placeholder="Ví dụ: Hành trình bất tận" required>
+        <div class="form-grid">
+          <div><label class="field-label" for="movieSource">Nguồn xem <b>*</b></label>
+            <select class="text-input" id="movieSource" required><option>YouTube</option><option>Facebook</option><option>Khác</option></select>
+          </div>
+          <div><label class="field-label" for="moviePoster">URL ảnh bìa</label><input class="text-input" id="moviePoster" type="url" placeholder="https://..." maxlength="1000"></div>
+        </div>
+        <label class="field-label" for="firstEpisodeUrl">URL tập đầu tiên <b>*</b></label>
+        <input class="text-input" id="firstEpisodeUrl" type="url" placeholder="https://youtube.com/... hoặc https://facebook.com/..." required>
+        <p class="field-hint">Dán đường dẫn video trực tiếp. Ứng dụng sẽ mở URL trên trình duyệt khi bạn chọn xem.</p>
+        <div class="modal-actions"><button type="button" class="button button-outline" data-close="movieModal">Hủy</button><button type="submit" class="button button-primary" id="saveMovieBtn">Lưu phim</button></div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Chi tiết phim và tập -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-header"><div><span class="eyebrow">CHI TIẾT BỘ PHIM</span><h2 id="detailTitle">Tên phim</h2></div><button class="icon-button" data-close="detailModal" aria-label="Đóng">×</button></div>
+      <div id="detailBody"></div>
+    </section>
+  </div>
+
+  <!-- Thêm tập -->
+  <div class="modal-backdrop" id="episodeModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="episodeModalTitle">
+      <div class="modal-header"><div><span class="eyebrow">CẬP NHẬT NỘI DUNG</span><h2 id="episodeModalTitle">Thêm tập mới</h2></div><button class="icon-button" data-close="episodeModal" aria-label="Đóng">×</button></div>
+      <form id="episodeForm">
+        <input type="hidden" id="episodeMovieId">
+        <label class="field-label" for="episodeNumber">Tên / số tập <b>*</b></label>
+        <input class="text-input" id="episodeNumber" maxlength="40" placeholder="Ví dụ: Tập 2" required>
+        <label class="field-label" for="episodeUrl">URL tập phim <b>*</b></label>
+        <input class="text-input" id="episodeUrl" type="url" placeholder="https://..." required>
+        <div class="modal-actions"><button type="button" class="button button-outline" data-close="episodeModal">Hủy</button><button type="submit" class="button button-primary" id="saveEpisodeBtn">Lưu tập</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
