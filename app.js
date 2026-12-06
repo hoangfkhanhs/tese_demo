@@ -4,7 +4,6 @@
  * 2) Ứng dụng dùng JSONP để đọc và form-urlencoded/no-cors để ghi.
  */
 const API_URL = "https://script.google.com/macros/s/AKfycbyTF6jCicbIYTYu2hkMTHhNIzDTaKJr0COmTwK0gnmmbfvZNC6KryRun3MGYho1prd0/exec";
-
 const $ = (id) => document.getElementById(id);
 let movies = [];
 let currentDetailId = null;
