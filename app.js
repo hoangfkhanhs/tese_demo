@@ -30,11 +30,12 @@ function safeUrl(value) {
   } catch { return ""; }
 }
 function apiReady() {
-  if (!API_URL.startsWith("https://script.google.com/")) {
-    showToast("Bạn cần cấu hình API_URL trong file app.js trước.");
-    return false;
-  }
-  return true;
+    if (!API_URL.startsWith("https://script.google.com/macros/s/")) {
+        showToast("URL Google Apps Script không hợp lệ.");
+        return false;
+    }
+
+    return true;
 }
 function jsonp(action) {
   return new Promise((resolve, reject) => {
@@ -49,14 +50,19 @@ function jsonp(action) {
   });
 }
 async function sendWrite(payload) {
-  if (!apiReady()) throw new Error("Chưa cấu hình máy chủ");
-  // no-cors tránh preflight; phản hồi bị trình duyệt ẩn, nên xác minh bằng lần đọc dữ liệu kế tiếp.
-  await fetch(API_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
-    body: "payload=" + encodeURIComponent(JSON.stringify(payload))
-  });
+    if (!apiReady()) {
+        throw new Error("Chưa cấu hình máy chủ.");
+    }
+
+    const response = await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: new URLSearchParams({
+            payload: JSON.stringify(payload)
+        })
+    });
+
+    return response;
 }
 async function loadMovies(silent = false) {
   if (!apiReady()) { render(); setSync("Chưa cấu hình"); return; }
