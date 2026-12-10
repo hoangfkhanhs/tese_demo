@@ -145,10 +145,33 @@ function openEpisodeForm(movieId) {
   openModal("episodeModal");
 }
 async function refreshAfterWrite(message) {
-  showToast(message);
-  setSync("Đang lưu...");
-  // Ghi bằng no-cors không đọc được phản hồi; đợi Apps Script xử lý rồi đọc lại sheet.
-  setTimeout(() => loadMovies(true), 1300);
+    setSync("Đang lưu dữ liệu...");
+
+    for (let i = 0; i < 6; i++) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        try {
+            const result = await jsonp("list");
+
+            if (result && result.ok === true) {
+                movies = (result.movies || []).map(movie => ({
+                    ...movie,
+                    episodes: movie.episodes || []
+                }));
+
+                render();
+                setSync("Đã đồng bộ", true);
+                showToast(message);
+                return true;
+            }
+        } catch (error) {
+            // Tiếp tục thử đọc lại dữ liệu
+        }
+    }
+
+    setSync("Chưa xác minh được dữ liệu");
+    showToast("Đã gửi dữ liệu nhưng chưa xác minh được. Vui lòng tải lại danh sách.");
+    return false;
 }
 $("movieForm").addEventListener("submit", async (event) => {
   event.preventDefault();
